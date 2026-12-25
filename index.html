@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#050911" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>墨刃节拍 · Ink Slash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-B0MfEyN_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DpxZhjSb.css">
+</head>
+<body style="background-image:linear-gradient(rgba(4,8,16,0.52),rgba(4,8,16,0.75)),url('./ui/bg_rain.jpg');background-size:cover;background-position:center;">
+  <div id="game-shell">
+    <canvas id="stage"></canvas>
+    <canvas id="stage3d"></canvas>
+    <canvas id="fx-stage"></canvas>
+
+    <!-- In-Game Minimalist Guofeng HUD -->
+    <header id="hud-top" class="hidden">
+      <div class="hud-left">
+        <button id="btn-pause" class="icon-pill" title="暂停 / Pause">⏸</button>
+        <div>
+          <div id="hud-song" class="hud-song">《青莲夜雨》</div>
+          <div class="progress-track"><div id="progress-fill"></div></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="score-wrap">
+          <div id="hud-score" class="hud-score">0</div>
+          <div id="hud-acc" class="hud-acc">100.0%</div>
+        </div>
+        <button id="btn-sound" class="icon-pill" title="音效 / Audio">律</button>
+      </div>
+    </header>
+
+    <!-- In-Game Pause Modal -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="scroll-modal" style="text-align:center;">
+        <h2 id="pause-title" style="font-family:var(--font-calli);font-size:32px;color:#fce39a;font-weight:400;margin-bottom:10px;">⏸ 暂歇调息</h2>
+        <div id="pause-sub" style="font-size:13px;color:#bdd0e2;margin-bottom:14px;">《青莲夜雨》</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btn-pause-resume" class="cta-brush small" style="margin:0 auto;background-image:url('./ui/g03_cta_red.png')">继 续 演 奏</button>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button id="btn-pause-restart" class="pill-btn">重 斩 本 曲</button>
+            <button id="btn-pause-home" class="pill-btn">返 回 主 页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Combo & Judgement Callout -->
+    <div id="combo-wrap" class="hidden">
+      <div id="lbl-combo-num" class="combo-num">0</div>
+      <div class="combo-cap">连 斩</div>
+    </div>
+    <div id="judge-stamp" class="hidden">极</div>
+    <div id="play-tip" class="hidden">外圈缩合瞬间划过 3D 灵宝 · 遇到「弹」轻触或空格弹反</div>
+
+    <!-- Redesigned High-Craft Home Hub Overlay -->
+    <div id="lobby-overlay" class="overlay">
+      <div class="home-topbar">
+        <div id="home-realm" class="realm-chip">炼气初鸣 · 0/8关</div>
+        <div class="home-top-right">
+          <div id="home-stones" class="stones-chip">✦ 60 灵石</div>
+          <button id="btn-lang" class="icon-pill sm lang-pill" title="中 / EN">EN</button>
+          <button id="btn-home-sound" class="icon-pill sm" title="音效">律</button>
+        </div>
+      </div>
+
+      <div class="lobby-stack">
+        <img src="./ui/g03_logo.png" class="lobby-logo" alt="墨刃节拍" />
+
+        <!-- Featured Song Scroll Selector Card -->
+        <div class="featured-scroll">
+          <button id="btn-prev-song" class="scroll-arrow" title="上一曲">‹</button>
+          <div class="featured-center">
+            <div class="feat-top">
+              <span id="feat-tag" class="feat-tag">抒情入门</span>
+              <span id="feat-bpm" class="feat-bpm">96 BPM</span>
+            </div>
+            <div id="feat-title" class="feat-title">《青莲夜雨》</div>
+            <div id="feat-sub" class="feat-sub">古筝 · 月夜轻鼓</div>
+            <div id="feat-best" class="feat-best">待首斩 · 点右侧进入完整曲库</div>
+          </div>
+          <button id="btn-next-song" class="scroll-arrow" title="下一曲">›</button>
+        </div>
+
+        <button id="btn-open-songs" class="library-bar-btn">🎵 展开完整曲库（8 首国风原创 · 灵石解锁）</button>
+
+        <!-- Gameplay Mode Toggle -->
+        <div class="skin-row" id="playmode-row">
+          <button class="skin-btn active" data-pm="star">✦ 满屏星动 · 缩圈划斩</button>
+          <button class="skin-btn" data-pm="lanes">☰ 四弦古筝 · 下落式</button>
+        </div>
+
+        <!-- 3-Tier Difficulty Selector -->
+        <div class="skin-row" id="diff-row">
+          <button class="skin-btn active" data-diff="easy">炼气 · 入门</button>
+          <button class="skin-btn" data-diff="normal">金丹 · 进阶</button>
+          <button class="skin-btn" data-diff="master">剑尊 · 宗师</button>
+        </div>
+
+        <!-- Main Cinnabar CTA -->
+        <button id="btn-play" class="cta-brush" style="background-image:url('./ui/g03_cta_red.png')">拔 剑 入 律</button>
+
+        <!-- 3 Core Meta-System Dock -->
+        <div class="dock-row">
+          <button id="btn-campaign" class="dock-btn gold">⚔ 音律闯关</button>
+          <button id="btn-vault" class="dock-btn">✦ 仙境藏兵</button>
+          <button id="btn-ach" class="dock-btn">🎖 成就<span id="ach-dot" class="red-dot hidden"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full 8-Song Library Modal -->
+    <div id="songs-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>🎵 国风曲库 · 共 8 曲</h2>
+          <span id="songs-stones" class="stones-chip">✦ 60 灵石</span>
+        </div>
+        <div id="song-list" class="modal-list"></div>
+        <button id="btn-songs-close" class="pill-btn full">返回主页</button>
+      </div>
+    </div>
+
+    <!-- 8-Stage Rhythm Campaign Modal -->
+    <div id="campaign-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>⚔ 音律试炼 · 八重闯关</h2>
+          <span id="camp-progress" class="stones-chip">0 / 8 通关</span>
+        </div>
+        <div id="camp-list" class="modal-list"></div>
+        <button id="btn-camp-close" class="pill-btn full">返回主页</button>
+      </div>
+    </div>
+
+    <!-- Scene, 3D Hero & Blade Ink Vault Modal -->
+    <div id="vault-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>✦ 仙境与藏兵阁</h2>
+          <span id="vault-stones" class="stones-chip">✦ 60 灵石</span>
+        </div>
+        <div class="skin-row" style="margin-bottom:10px;">
+          <button id="vtab-scenes" class="skin-btn active">🏔 仙境场景</button>
+          <button id="vtab-heroes" class="skin-btn">🗡 3D 护法</button>
+          <button id="vtab-skins" class="skin-btn">✨ 刀光墨迹</button>
+        </div>
+        <div id="vault-list" class="modal-list"></div>
+        <button id="btn-vault-close" class="pill-btn full">返回主页</button>
+      </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="ach-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>🎖 音律成就 · 灵石悬赏</h2>
+          <span id="ach-stones" class="stones-chip">✦ 60 灵石</span>
+        </div>
+        <div id="ach-list" class="modal-list"></div>
+        <button id="btn-ach-close" class="pill-btn full">返回主页</button>
+      </div>
+    </div>
+
+    <!-- Result / Rank Card Overlay -->
+    <div id="result-overlay" class="overlay hidden">
+      <div class="result-card">
+        <div id="res-kicker" class="res-kicker">曲 终 剑 敛 · 战 绩 卷 轴</div>
+        <div id="res-song" class="res-song">《青莲夜雨》</div>
+        <div id="res-rank" class="res-rank">S</div>
+        <div id="res-score" class="res-score">0</div>
+        <div id="res-reward" class="res-reward">✦ +18 灵石</div>
+        <div id="res-stats" class="res-stats"></div>
+        <div class="res-actions">
+          <button id="btn-share" class="pill-btn">📜 复制战绩</button>
+          <button id="btn-res-lobby" class="pill-btn">返回主页</button>
+        </div>
+        <button id="btn-retry" class="cta-brush small" style="background-image:url('./ui/g03_cta_red.png')">再 斩 一 曲</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
