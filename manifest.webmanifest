@@ -1,0 +1,9 @@
+{
+  "name": "墨刃节拍 · Ink Slash",
+  "short_name": "墨刃节拍",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050911",
+  "theme_color": "#070c16"
+}
